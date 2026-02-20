@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nubank Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide-react@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'nu-purple': '#820AD1',
+                        'nu-purple-dark': '#6D08B1',
+                        'nu-gray-bg': '#F5F5F5',
+                        'nu-gray-text': '#767676',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    animation: { 'spin-slow': 'spin 3s linear infinite' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: white; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<script src="/_aistudio-iframe.js"></script></head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const Motion = window.framerMotion || window.Motion || { motion: { div: (p) => <div {...p} /> }, AnimatePresence: ({children}) => children };
+        const motion = Motion.motion || { div: (p) => <div {...p} /> };
+        const AnimatePresence = Motion.AnimatePresence || (({children}) => children);
+        const Icons = window.Lucide || window.lucide || {};
+        const { 
+            Eye, EyeOff, HelpCircle, UserPlus, ChevronRight, CreditCard, Smartphone, 
+            ArrowUpCircle, ArrowDownCircle, BarChart3, ShoppingBag, Heart, 
+            CircleDollarSign, Plus, LayoutGrid, Bell, Settings, User, X, 
+            ArrowLeft, CheckCircle2, Share2, Camera, Image: ImageIcon, Search, Save
+        } = Icons;
+        const IconFallback = (p) => <div style={{width: p.size || 24, height: p.size || 24, display: 'inline-block'}} {...p} />;
+        const SafeIcon = (I) => I || IconFallback;
+
+        const ActionButton = ({ icon, label, onClick }) => {
+            const Icon = SafeIcon(icon);
+            return (
+                <div className="flex flex-col items-center gap-2 min-w-[80px]">
+                    <button onClick={onClick} className="w-16 h-16 bg-nu-gray-bg rounded-full flex items-center justify-center hover:bg-gray-200 active:scale-95 transition-all">
+                        <Icon size={24} strokeWidth={1.5} />
+                    </button>
+                    <span className="text-xs font-semibold text-center">{label}</span>
+                </div>
+            );
+        };
+
+        const SectionCard = ({ title, children, onClick }) => (
+            <div className="py-6 px-5 border-b border-gray-100 cursor-pointer active:bg-gray-50 transition-colors" onClick={onClick}>
+                <div className="flex justify-between items-center mb-3">
+                    <h2 className="text-lg font-semibold">{title}</h2>
+                    {React.createElement(SafeIcon(ChevronRight), { size: 20, className: "text-nu-gray-text" })}
+                </div>
+                {children}
+            </div>
+        );
+
+        const InfoCarouselItem = ({ text, highlight }) => (
+            <div className="min-w-[280px] bg-nu-gray-bg p-5 rounded-2xl mr-4 cursor-pointer hover:bg-gray-200 transition-colors">
+                <p className="text-sm leading-relaxed">{text} <span className="text-nu-purple font-medium">{highlight}</span></p>
+            </div>
+        );
+
+        function App() {
+            const [view, setView] = useState('home');
+            const [activeFeature, setActiveFeature] = useState('');
+            const [showBalance, setShowBalance] = useState(true);
+            const [userName, setUserName] = useState('Usuário');
+            const [accountBalance, setAccountBalance] = useState(12450.80);
+            const [creditCardInvoice, setCreditCardInvoice] = useState(1240.50);
+            const [profileImage, setProfileImage] = useState(null);
+            const [showPhotoOptions, setShowPhotoOptions] = useState(false);
+
+            const formatCurrency = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            const openFeature = (name) => {
+                const n = name.toLowerCase();
+                if (n.includes('caixinha')) setView('caixinhas');
+                else if (n.includes('empréstimo')) setView('loan');
+                else if (n.includes('shopping')) setView('shopping');
+                else if (n.includes('investir')) setView('investments');
+                else { setActiveFeature(name); setView('feature_placeholder'); }
+            };
+
+            const renderHome = () => (
+                <div className="pb-24 max-w-md mx-auto bg-white min-h-screen shadow-xl">
+                    <header className="bg-nu-purple pt-12 pb-6 px-5 text-white">
+                        <div className="flex justify-between items-center mb-8">
+                            <div className="flex gap-4">
+                                <button onClick={() => setShowBalance(!showBalance)}>{showBalance ? React.createElement(SafeIcon(Eye), { size: 24 }) : React.createElement(SafeIcon(EyeOff), { size: 24 })}</button>
+                                {React.createElement(SafeIcon(HelpCircle), { size: 24, onClick: () => openFeature('Ajuda') })}
+                                {React.createElement(SafeIcon(UserPlus), { size: 24, onClick: () => openFeature('Indicar Amigos') })}
+                            </div>
+                            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center cursor-pointer overflow-hidden" onClick={() => setShowPhotoOptions(true)}>
+                                {profileImage ? <img src={profileImage} className="w-full h-full object-cover" /> : React.createElement(SafeIcon(User), { size: 24 })}
+                            </div>
+                        </div>
+                        <h1 className="text-lg font-bold">Olá, {userName}</h1>
+                    </header>
+                    <SectionCard title="Conta" onClick={() => setView('home')}><p className="text-xl font-bold">{showBalance ? formatCurrency(accountBalance) : '••••'}</p></SectionCard>
+                    <div className="flex overflow-x-auto no-scrollbar py-6 px-5 gap-2">
+                        <ActionButton icon={LayoutGrid} label="Área Pix" onClick={() => openFeature('Área Pix')} />
+                        <ActionButton icon={Smartphone} label="Pagar" onClick={() => openFeature('Pagar')} />
+                        <ActionButton icon={ArrowUpCircle} label="Transferir" onClick={() => openFeature('Transferir')} />
+                        <ActionButton icon={ArrowDownCircle} label="Depositar" onClick={() => openFeature('Depositar')} />
+                    </div>
+                    <div className="px-5 mb-8">
+                        <div className="bg-nu-gray-bg p-4 rounded-xl flex items-center gap-4" onClick={() => openFeature('Meus Cartões')}>
+                            {React.createElement(SafeIcon(CreditCard), { size: 20 })}
+                            <span className="text-sm font-semibold">Meus cartões</span>
+                        </div>
+                    </div>
+                    <div className="flex overflow-x-auto no-scrollbar px-5 mb-8">
+                        <div onClick={() => openFeature('Empréstimo')}><InfoCarouselItem text="Você tem disponível para" highlight="empréstimo." /></div>
+                        <div onClick={() => openFeature('Caixinhas')}><InfoCarouselItem text="Conheça as" highlight="Caixinhas." /></div>
+                    </div>
+                    <SectionCard title="Cartão de crédito">
+                        <p className="text-nu-gray-text text-sm">Fatura atual</p>
+                        <p className="text-xl font-bold">{showBalance ? formatCurrency(creditCardInvoice) : '••••'}</p>
+                    </SectionCard>
+                    <SectionCard title="Empréstimo" onClick={() => openFeature('Empréstimo')}><p className="text-sm">Valor disponível de até <span className="font-bold">R$ 25.000,00</span></p></SectionCard>
+                    <SectionCard title="Investimentos" onClick={() => openFeature('Investimentos')}><p className="text-sm text-nu-gray-text">O jeito Nu de investir.</p></SectionCard>
+                    <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 flex justify-around py-4">
+                        {React.createElement(SafeIcon(ArrowUpCircle), { size: 24, className: "text-nu-purple rotate-45" })}
+                        {React.createElement(SafeIcon(CircleDollarSign), { size: 24, className: "text-nu-gray-text", onClick: () => openFeature('Investimentos') })}
+                        {React.createElement(SafeIcon(ShoppingBag), { size: 24, className: "text-nu-gray-text", onClick: () => openFeature('Shopping') })}
+                    </nav>
+                </div>
+            );
+
+            const renderFeature = (title, content) => (
+                <div className="fixed inset-0 bg-white z-50 flex flex-col max-w-md mx-auto">
+                    <div className="p-5 flex items-center gap-4">
+                        <button onClick={() => setView('home')}><ArrowLeft size={24} /></button>
+                        <h3 className="font-bold">{title}</h3>
+                    </div>
+                    <div className="p-8 flex-1">{content}</div>
+                </div>
+            );
+
+            return (
+                <div className="bg-gray-100 min-h-screen">
+                    {view === 'home' && renderHome()}
+                    {view === 'loan' && renderFeature('Empréstimo', (<div><h2 className="text-2xl font-bold mb-4">R$ 25.000,00 disponíveis</h2><button className="w-full bg-nu-purple text-white py-4 rounded-full font-bold">Simular</button></div>))}
+                    {view === 'caixinhas' && renderFeature('Caixinhas', (<div className="text-center"><h2 className="text-2xl font-bold mb-4">Organize seus objetivos</h2><button className="w-full bg-nu-purple text-white py-4 rounded-full font-bold">Criar Caixinha</button></div>))}
+                    {view === 'shopping' && renderFeature('Shopping', (<div className="grid grid-cols-2 gap-4">{['Amazon', 'Magalu', 'Nike'].map(b => (<div key={b} className="bg-nu-gray-bg p-6 rounded-2xl text-center font-bold">{b}</div>))}</div>))}
+                    {view === 'investments' && renderFeature('Investimentos', (<div><h2 className="text-3xl font-bold mb-8">R$ 0,00</h2><button className="w-full bg-nu-purple text-white py-4 rounded-full font-bold">Investir</button></div>))}
+                    {view === 'feature_placeholder' && renderFeature(activeFeature, (<div className="text-center py-20">{React.createElement(SafeIcon(Settings), { size: 48, className: "mx-auto text-nu-purple animate-spin-slow mb-4" })}<h2 className="text-xl font-bold">Em breve</h2></div>))}
+                </div>
+            );
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
